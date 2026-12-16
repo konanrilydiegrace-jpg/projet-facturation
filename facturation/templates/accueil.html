@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <h1 class="text-center mb-4">
+        Tableau de Bord
+    </h1>
+
+    <div class="row">
+
+        <div class="col-md-3">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body text-center">
+                    <h5>Clients</h5>
+                    <h1>{{ nb_clients }}</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body text-center">
+                    <h5>Produits</h5>
+                    <h1>{{ nb_produits }}</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark shadow">
+                <div class="card-body text-center">
+                    <h5>Factures</h5>
+                    <h1>{{ nb_factures }}</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-danger text-white shadow">
+                <div class="card-body text-center">
+                    <h5>Paiements</h5>
+                    <h1>{{ nb_paiements }}</h1>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow mt-4">
+
+        <div class="card-body text-center">
+
+            <h3 class="text-success">
+                💰 Chiffre d'affaires
+            </h3>
+
+            <h1>
+                {{ chiffre_affaires }} FCFA
+            </h1>
+
+        </div>
+
+    </div>
+    <div class="card shadow mt-4">
+
+    <div class="card-header bg-dark text-white">
+        Actions Rapides
+    </div>
+
+    <div class="card-body text-center">
+
+        <a href="{% url 'ajouter_client' %}"
+           class="btn btn-primary m-2">
+            ➕ Ajouter Client
+        </a>
+
+        <a href="{% url 'ajouter_produit' %}"
+           class="btn btn-success m-2">
+            ➕ Ajouter Produit
+        </a>
+
+        <a href="{% url 'ajouter_facture' %}"
+           class="btn btn-warning m-2">
+            ➕ Ajouter Facture
+        </a>
+
+        <a href="{% url 'ajouter_paiement' %}"
+           class="btn btn-danger m-2">
+            ➕ Ajouter Paiement
+        </a>
+
+    </div>
+
+</div>
+    <div class="row mt-4">
+
+        <div class="col-md-8">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-dark text-white">
+                    Statistiques Générales
+                </div>
+
+                <div class="card-body">
+
+                    <canvas id="monGraphique"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-dark text-white">
+                    Répartition
+                </div>
+
+                <div class="card-body">
+
+                    <canvas id="pieChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const ctx = document.getElementById('monGraphique');
+
+new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: [
+            'Clients',
+            'Produits',
+            'Factures',
+            'Paiements'
+        ],
+
+        datasets: [{
+
+            label: 'Nombre',
+
+            data: [
+                {{ nb_clients }},
+                {{ nb_produits }},
+                {{ nb_factures }},
+                {{ nb_paiements }}
+            ],
+
+            backgroundColor: [
+                '#0d6efd',
+                '#198754',
+                '#ffc107',
+                '#dc3545'
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+
+    }
+
+});
+
+</script>
+
+<script>
+
+new Chart(
+    document.getElementById('pieChart'),
+
+    {
+
+        type: 'pie',
+
+        data: {
+
+            labels: [
+                'Clients',
+                'Produits',
+                'Factures',
+                'Paiements'
+            ],
+
+            datasets: [{
+
+                data: [
+                    {{ nb_clients }},
+                    {{ nb_produits }},
+                    {{ nb_factures }},
+                    {{ nb_paiements }}
+                ],
+
+                backgroundColor: [
+                    '#0d6efd',
+                    '#198754',
+                    '#ffc107',
+                    '#dc3545'
+                ]
+
+            }]
+
+        }
+
+    }
+
+);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <h3 class="mb-0">
+                Facture N° {{ facture.id }}
+            </h3>
+
+            <div class="d-flex gap-2">
+                <a href="{% url 'facture_pdf' facture.id %}"
+                   target="_blank"
+                   class="btn btn-light btn-sm">
+                    Imprimer / PDF
+                </a>
+
+                {% if whatsapp_url %}
+                <a href="{{ whatsapp_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-success btn-sm">
+                    WhatsApp
+                </a>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <h5>
+                Informations du client
+            </h5>
+
+            <p>
+                <strong>Nom :</strong>
+                {{ facture.client.nom }}
+            </p>
+
+            <p>
+                <strong>Email :</strong>
+                {{ facture.client.email }}
+            </p>
+
+            <p>
+                <strong>Date :</strong>
+                {{ facture.date_facture }}
+            </p>
+
+            <p>
+                <strong>Statut :</strong>
+                {{ facture.get_statut_display }}
+            </p>
+
+            <hr>
+
+            <h5>
+                Articles sélectionnés
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered">
+
+                    <thead class="table-dark">
+
+                        <tr>
+                            <th>Article</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Montant</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for ligne in lignes %}
+
+                        <tr>
+                            <td>{{ ligne.produit.nom }}</td>
+                            <td>{{ ligne.quantite }}</td>
+                            <td>{{ ligne.prix_unitaire }} FCFA</td>
+                            <td>{{ ligne.montant }} FCFA</td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="4">
+                                Aucun article enregistré.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="text-end mt-4">
+
+                <h4 class="text-primary">
+                    Total : {{ facture.montant_total }} FCFA
+                </h4>
+
+                <p>
+                    Total payé :
+                    {{ facture.total_paye }} FCFA
+                </p>
+
+                <h5 class="text-danger">
+                    Reste à payer :
+                    {{ facture.reste_a_payer }} FCFA
+                </h5>
+
+            </div>
+
+            <hr>
+
+            <h5>Paiements enregistrés</h5>
+
+            <table class="table table-bordered">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Montant</th>
+                        <th>Mode</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for paiement in paiements %}
+
+                    <tr>
+                        <td>{{ paiement.date_paiement }}</td>
+                        <td>{{ paiement.montant }} FCFA</td>
+                        <td>{{ paiement.get_mode_paiement_display }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="3">
+                            Aucun paiement enregistré.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+                <a href="{% url 'facture_pdf' facture.id %}"
+                   target="_blank"
+                   class="btn btn-danger">
+                    Imprimer / PDF
+                </a>
+
+                {% if whatsapp_url %}
+                <a href="{{ whatsapp_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-success">
+                    Envoyer par WhatsApp
+                </a>
+                {% endif %}
+
+                <a href="{% url 'liste_factures' %}"
+                   class="btn btn-secondary">
+                    Retour aux factures
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

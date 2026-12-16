@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Liste des paiements</h2>
+
+<table class="table table-bordered">
+
+    <thead>
+
+        <tr>
+            <th>Facture</th>
+            <th>Montant</th>
+            <th>Date</th>
+            <th>Mode</th>
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+    {% for paiement in paiements %}
+
+        <tr>
+
+            <td>{{ paiement.facture }}</td>
+
+            <td>{{ paiement.montant }}</td>
+
+            <td>{{ paiement.date_paiement }}</td>
+
+            <td>{{ paiement.mode_paiement }}</td>
+
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

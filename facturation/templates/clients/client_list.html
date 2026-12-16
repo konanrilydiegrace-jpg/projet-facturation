@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Liste des clients</h2>
+
+<table class="table table-striped">
+
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+    {% for client in clients %}
+        <tr>
+            <td>{{ client.nom }}</td>
+            <td>{{ client.email }}</td>
+            <td>{{ client.telephone }}</td>
+        </tr>
+    {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}
+<th>Actions</th>
+   <td>
+
+<a
+class="btn btn-warning btn-sm"
+href="{% url 'modifier_client' client.id %}">
+Modifier
+</a>
+
+<a
+class="btn btn-danger btn-sm"
+href="{% url 'supprimer_client' client.id %}">
+Supprimer
+</a>
+
+</td>
+<form method="GET" class="mb-3">
+
+<input
+type="text"
+name="q"
+class="form-control"
+placeholder="Rechercher un client">
+
+</form>

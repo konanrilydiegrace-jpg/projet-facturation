@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Supprimer un paiement</h2>
+
+<p>
+
+Voulez-vous vraiment supprimer ce paiement ?
+
+</p>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <button class="btn btn-danger">
+
+        Supprimer
+
+    </button>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Ajouter un produit</h3>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <!-- NOM DU PRODUIT -->
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Nom du produit
+                    </label>
+
+                    <input type="text"
+                           name="nom"
+                           class="form-control"
+                           placeholder="Entrez le nom du produit"
+                           value="{{ form.nom.value|default_if_none:'' }}"
+                           required>
+
+                    {{ form.nom.errors }}
+
+                </div>
+
+                <!-- PRIX DU PRODUIT -->
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Prix du produit (FCFA)
+                    </label>
+
+                    <input type="number"
+                           name="prix"
+                           class="form-control"
+                           placeholder="Saisissez votre prix"
+                           min="0"
+                           step="0.01"
+                           value="{{ form.prix.value|default_if_none:'' }}"
+                           required>
+
+                    {{ form.prix.errors }}
+
+                </div>
+
+                <!-- QUANTITE -->
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Quantité en stock
+                    </label>
+
+                    <input type="number"
+                           name="stock"
+                           class="form-control"
+                           placeholder="Saisissez la quantité"
+                           min="0"
+                           value="{{ form.stock.value|default_if_none:'' }}"
+                           required>
+
+                    {{ form.stock.errors }}
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Enregistrer le produit
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

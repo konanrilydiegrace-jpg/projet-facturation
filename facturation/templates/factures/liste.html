@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Factures</h2>
+
+<table class="table table-bordered">
+
+    <tr>
+        <th>ID</th>
+        <th>Client</th>
+        <th>Total</th>
+        <th>Détails</th>
+    </tr>
+
+    {% for facture in factures %}
+
+    <tr>
+
+        <td>{{ facture.id }}</td>
+
+        <td>{{ facture.client }}</td>
+
+        <td>{{ facture.montant_total }}</td>
+
+        <td>
+            <a href="{% url 'detail_facture' facture.id %}">
+                Voir
+            </a>
+        </td>
+
+    </tr>
+    <a href="{% url 'supprimer_facture' facture.id %}"
+   class="btn btn-danger btn-sm">
+    Supprimer
+</a>
+
+    {% empty %}
+
+    <tr>
+        <td colspan="4">
+            Aucune facture enregistrée
+        </td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% endblock %}
+<th>Actions</th>
+<td>
+
+    <a href="{% url 'detail_facture' facture.id %}"
+       class="btn btn-info">
+       Voir
+    </a>
+
+    <a href="{% url 'supprimer_facture' facture.id %}"
+       class="btn btn-danger">
+       Supprimer
+    </a>
+
+</td>

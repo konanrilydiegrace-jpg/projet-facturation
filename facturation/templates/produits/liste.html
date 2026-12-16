@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Liste des produits</h2>
+
+<form method="GET" class="mb-3">
+
+    <input
+        type="text"
+        name="q"
+        class="form-control"
+        placeholder="Rechercher un produit">
+
+</form>
+
+<table class="table table-bordered">
+
+    <thead>
+
+        <tr>
+            <th>Nom</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Actions</th>
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+    {% for produit in produits %}
+
+        <tr>
+
+            <td>{{ produit.nom }}</td>
+
+            <td>{{ produit.prix }}</td>
+
+            <td>{{ produit.stock }}</td>
+
+            <td>
+
+                <a
+                href="{% url 'modifier_produit' produit.id %}"
+                class="btn btn-warning btn-sm">
+
+                    Modifier
+
+                </a>
+
+                <a
+                href="{% url 'supprimer_produit' produit.id %}"
+                class="btn btn-danger btn-sm">
+
+                    Supprimer
+
+                </a>
+
+            </td>
+
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

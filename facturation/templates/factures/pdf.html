@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm;
+        }
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            color: #222;
+        }
+        .header-table {
+            width: 100%;
+            margin-bottom: 18px;
+        }
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 18px;
+        }
+        .items-table th, .items-table td {
+            border: 1px solid #ccc;
+            padding: 7px;
+            text-align: left;
+        }
+        .items-table th {
+            background-color: #f2f2f2;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .total-box {
+            margin-top: 12px;
+            margin-bottom: 18px;
+            text-align: right;
+        }
+        .total-main {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .reste {
+            font-size: 13px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="title">FACTURE N° {{ facture.id }}</div>
+                <div>Date : {{ facture.date_facture }}</div>
+                <div>Statut : {{ facture.get_statut_display }}</div>
+            </td>
+            <td class="text-right">
+                <strong>Client :</strong><br>
+                {{ facture.client.nom }}<br>
+                {% if facture.client.telephone %}{{ facture.client.telephone }}<br>{% endif %}
+                {% if facture.client.email %}{{ facture.client.email }}{% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <h4>Articles sélectionnés</h4>
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Article</th>
+                <th class="text-right">Quantité</th>
+                <th class="text-right">Prix unitaire</th>
+                <th class="text-right">Montant</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+            <tr>
+                <td>{{ ligne.produit.nom }}</td>
+                <td class="text-right">{{ ligne.quantite }}</td>
+                <td class="text-right">{{ ligne.prix_unitaire }} FCFA</td>
+                <td class="text-right">{{ ligne.montant }} FCFA</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">Aucun article enregistré.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <div class="total-main">Total : {{ facture.montant_total }} FCFA</div>
+        <div>Total payé : {{ facture.total_paye }} FCFA</div>
+        <div class="reste">Reste à payer : {{ facture.reste_a_payer }} FCFA</div>
+    </div>
+
+    <h4>Paiements enregistrés</h4>
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th class="text-right">Montant</th>
+                <th>Mode</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for paiement in paiements %}
+            <tr>
+                <td>{{ paiement.date_paiement }}</td>
+                <td class="text-right">{{ paiement.montant }} FCFA</td>
+                <td>{{ paiement.get_mode_paiement_display }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">Aucun paiement enregistré.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

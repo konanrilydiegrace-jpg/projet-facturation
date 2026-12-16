@@ -1,0 +1,53 @@
+
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-danger text-white">
+            <h4>Supprimer une facture</h4>
+        </div>
+
+        <div class="card-body">
+
+            <p>
+                Voulez-vous vraiment supprimer
+                la facture numéro
+                <strong>{{ facture.id }}</strong> ?
+            </p>
+
+            <p>
+                Client : {{ facture.client.nom }}
+            </p>
+
+            <p class="text-danger">
+                Attention : la suppression est définitive.
+                Les lignes et paiements associés
+                seront également supprimés.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-danger">
+                    Confirmer la suppression
+                </button>
+
+                <a href="{% url 'liste_factures' %}"
+                   class="btn btn-secondary">
+                    Annuler
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
