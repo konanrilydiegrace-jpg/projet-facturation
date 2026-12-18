@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
+from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles import finders
 from django.db import transaction
 from django.db.models import F
@@ -43,16 +44,20 @@ def formater_telephone_whatsapp(telephone, indicatif_defaut="228"):
 # TABLEAU DE BORD
 # ===================================
 
+@login_required
 def accueil(request):
+    user = request.user
+    factures_user = Facture.objects.filter(utilisateur=user)
+    paiements_user = Paiement.objects.filter(facture__utilisateur=user)
 
-    nb_clients = Client.objects.count()
-    nb_produits = Produit.objects.count()
-    nb_factures = Facture.objects.count()
-    nb_paiements = Paiement.objects.count()
+    nb_clients = Client.objects.filter(utilisateur=user).count()
+    nb_produits = Produit.objects.filter(utilisateur=user).count()
+    nb_factures = factures_user.count()
+    nb_paiements = paiements_user.count()
 
     chiffre_affaires = sum(
         paiement.montant
-        for paiement in Paiement.objects.all()
+        for paiement in paiements_user
     )
 
     contexte = {
@@ -74,12 +79,14 @@ def accueil(request):
 # CLIENTS
 # ===================================
 
+@login_required
 def ajouter_client(request):
-
     form = ClientForm(request.POST or None)
 
     if form.is_valid():
-        form.save()
+        client = form.save(commit=False)
+        client.utilisateur = request.user
+        client.save()
         return redirect('liste_clients')
 
     return render(
@@ -89,11 +96,11 @@ def ajouter_client(request):
     )
 
 
+@login_required
 def liste_clients(request):
-
     recherche = request.GET.get('q')
 
-    clients = Client.objects.all()
+    clients = Client.objects.filter(utilisateur=request.user)
 
     if recherche:
         clients = clients.filter(
@@ -107,11 +114,12 @@ def liste_clients(request):
     )
 
 
+@login_required
 def modifier_client(request, client_id):
-
     client = get_object_or_404(
         Client,
-        id=client_id
+        id=client_id,
+        utilisateur=request.user
     )
 
     form = ClientForm(
@@ -130,8 +138,13 @@ def modifier_client(request, client_id):
     )
 
 
+@login_required
 def supprimer_client(request, client_id):
-    client = get_object_or_404(Client, id=client_id)
+    client = get_object_or_404(
+        Client,
+        id=client_id,
+        utilisateur=request.user
+    )
 
     if request.method == "POST":
         client.delete()
@@ -148,13 +161,15 @@ def supprimer_client(request, client_id):
 # PRODUITS
 # ===================================
 
+@login_required
 def ajouter_produit(request):
-
     if request.method == "POST":
         form = ProduitForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            produit = form.save(commit=False)
+            produit.utilisateur = request.user
+            produit.save()
             return redirect('liste_produits')
 
     else:
@@ -167,11 +182,11 @@ def ajouter_produit(request):
     )
 
 
+@login_required
 def liste_produits(request):
-
     recherche = request.GET.get('q')
 
-    produits = Produit.objects.all()
+    produits = Produit.objects.filter(utilisateur=request.user)
 
     if recherche:
         produits = produits.filter(
@@ -185,11 +200,12 @@ def liste_produits(request):
     )
 
 
+@login_required
 def modifier_produit(request, produit_id):
-
     produit = get_object_or_404(
         Produit,
-        id=produit_id
+        id=produit_id,
+        utilisateur=request.user
     )
 
     form = ProduitForm(
@@ -208,11 +224,12 @@ def modifier_produit(request, produit_id):
     )
 
 
+@login_required
 def supprimer_produit(request, produit_id):
-
     produit = get_object_or_404(
         Produit,
-        id=produit_id
+        id=produit_id,
+        utilisateur=request.user
     )
 
     if request.method == "POST":
@@ -230,13 +247,13 @@ def supprimer_produit(request, produit_id):
 # FACTURES
 # ===================================
 
+@login_required
 def ajouter_facture(request):
-
-    clients = Client.objects.all()
-    produits = Produit.objects.filter(stock__gt=0)
+    user = request.user
+    clients = Client.objects.filter(utilisateur=user)
+    produits = Produit.objects.filter(utilisateur=user, stock__gt=0)
 
     if request.method == "POST":
-
         client_id = request.POST.get("client")
         produits_ids = request.POST.getlist("produits")
 
@@ -247,10 +264,15 @@ def ajouter_facture(request):
             erreur = "Sélectionnez un client et au moins un article."
 
         else:
-            client = get_object_or_404(Client, id=client_id)
+            client = get_object_or_404(
+                Client,
+                id=client_id,
+                utilisateur=user
+            )
 
             produits_selectionnes = Produit.objects.filter(
-                id__in=produits_ids
+                id__in=produits_ids,
+                utilisateur=user
             )
 
             if produits_selectionnes.count() != len(set(produits_ids)):
@@ -258,7 +280,6 @@ def ajouter_facture(request):
 
             if not erreur:
                 for produit in produits_selectionnes:
-
                     try:
                         quantite = int(
                             request.POST.get(
@@ -283,16 +304,16 @@ def ajouter_facture(request):
         if not erreur:
             try:
                 with transaction.atomic():
-
                     facture = Facture.objects.create(
+                        utilisateur=user,
                         client=client,
                         statut="EN_ATTENTE"
                     )
 
                     for produit, quantite in articles:
-
                         stock_modifie = Produit.objects.filter(
                             id=produit.id,
+                            utilisateur=user,
                             stock__gte=quantite
                         ).update(
                             stock=F("stock") - quantite
@@ -323,7 +344,7 @@ def ajouter_facture(request):
             'factures/ajouter.html',
             {
                 'clients': clients,
-                'produits': Produit.objects.filter(stock__gt=0),
+                'produits': Produit.objects.filter(utilisateur=user, stock__gt=0),
                 'erreur': erreur
             }
         )
@@ -338,9 +359,9 @@ def ajouter_facture(request):
     )
 
 
+@login_required
 def liste_factures(request):
-
-    factures = Facture.objects.all()
+    factures = Facture.objects.filter(utilisateur=request.user)
 
     return render(
         request,
@@ -349,11 +370,12 @@ def liste_factures(request):
     )
 
 
+@login_required
 def detail_facture(request, facture_id):
-
     facture = get_object_or_404(
         Facture,
-        id=facture_id
+        id=facture_id,
+        utilisateur=request.user
     )
 
     lignes = LigneFacture.objects.filter(
@@ -433,11 +455,12 @@ def detail_facture(request, facture_id):
     )
 
 
+@login_required
 def facture_pdf(request, facture_id):
-
     facture = get_object_or_404(
         Facture,
-        id=facture_id
+        id=facture_id,
+        utilisateur=request.user
     )
 
     lignes = LigneFacture.objects.filter(
@@ -483,8 +506,13 @@ def facture_pdf(request, facture_id):
     return response
 
 
+@login_required
 def supprimer_facture(request, facture_id):
-    facture = get_object_or_404(Facture, id=facture_id)
+    facture = get_object_or_404(
+        Facture,
+        id=facture_id,
+        utilisateur=request.user
+    )
 
     if request.method == "POST":
         facture.delete()
@@ -501,21 +529,30 @@ def supprimer_facture(request, facture_id):
 # LIGNES DE FACTURE
 # ===================================
 
+@login_required
 def ajouter_ligne_facture(request):
-
-    form = LigneFactureForm(
-        request.POST or None
-    )
+    user = request.user
+    form = LigneFactureForm(request.POST or None)
+    form.fields['facture'].queryset = Facture.objects.filter(utilisateur=user)
+    form.fields['produit'].queryset = Produit.objects.filter(utilisateur=user)
 
     if form.is_valid():
+        ligne = form.save(commit=False)
 
-        ligne = form.save()
+        with transaction.atomic():
+            stock_modifie = Produit.objects.filter(
+                id=ligne.produit.id,
+                utilisateur=user,
+                stock__gte=ligne.quantite
+            ).update(
+                stock=F("stock") - ligne.quantite
+            )
 
-        produit = ligne.produit
-        produit.stock -= ligne.quantite
-        produit.save()
-
-        return redirect('liste_factures')
+            if stock_modifie == 0:
+                form.add_error('quantite', "Stock insuffisant pour ce produit.")
+            else:
+                ligne.save()
+                return redirect('liste_factures')
 
     return render(
         request,
@@ -528,16 +565,13 @@ def ajouter_ligne_facture(request):
 # PAIEMENTS
 # ===================================
 
+@login_required
 def ajouter_paiement(request):
-
-    form = PaiementForm(
-        request.POST or None
-    )
+    form = PaiementForm(request.POST or None)
+    form.fields['facture'].queryset = Facture.objects.filter(utilisateur=request.user)
 
     if form.is_valid():
-
         form.save()
-
         return redirect('accueil')
 
     return render(
